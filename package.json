@@ -1,0 +1,11 @@
+{
+  "name": "clocky",
+  "description": "Stimmgerät für Standuhren im Browser",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

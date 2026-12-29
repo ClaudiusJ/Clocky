@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Clocky: Maus mit Brille lauscht an einer Uhr">
+  <rect width="512" height="512" rx="104" fill="#17375e"/>
+  <clipPath id="c"><rect width="512" height="512" rx="104"/></clipPath>
+  <g clip-path="url(#c)" stroke="#1d1a1a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Standuhr -->
+    <path d="M318 122Q330 58 416 40Q502 58 514 122V530H318Z" fill="#a3602f"/>
+    <path d="M302 122H530" stroke-width="20" stroke="#1d1a1a"/><path d="M304 122H530" stroke-width="8" stroke="#d08a4e"/>
+    <circle cx="418" cy="218" r="74" fill="#fff6df"/>
+    <g fill="none" stroke-width="7"><path d="M418 158V168M418 268V278M358 218H368M468 218H478"/><path d="M418 218V178M418 218L446 234" stroke-width="10"/></g>
+    <circle cx="418" cy="218" r="7" fill="#1d1a1a" stroke="none"/>
+    <rect x="364" y="326" width="108" height="210" rx="14" fill="#5c3218"/>
+    <path d="M418 330L400 440" stroke="#f2c14e" stroke-width="8"/><circle cx="397" cy="452" r="27" fill="#f2c14e"/>
+    <!-- Körper -->
+    <path d="M62 530Q66 408 178 402Q292 408 298 530Z" fill="#8d97a6"/>
+    <path d="M122 530Q126 446 180 444Q234 446 238 530Z" fill="#dfe4ea" stroke="none"/>
+    <!-- Ohren und Kopf, zur Uhr geneigt -->
+    <g transform="rotate(9 176 300)">
+      <ellipse cx="78" cy="196" rx="52" ry="56" fill="#8d97a6"/><ellipse cx="80" cy="200" rx="31" ry="35" fill="#f4a9b5" stroke="none"/>
+      <ellipse cx="262" cy="150" rx="92" ry="104" fill="#8d97a6" transform="rotate(16 262 150)"/>
+      <ellipse cx="264" cy="154" rx="63" ry="75" fill="#f4a9b5" stroke="none" transform="rotate(16 264 154)"/>
+      <path d="M236 196Q236 134 276 118" fill="none" stroke="#d97f90" stroke-width="8"/>
+      <path d="M62 290Q66 196 172 192Q280 196 284 290Q280 350 226 388Q174 422 122 388Q66 350 62 290Z" fill="#a9b2bf"/>
+      <ellipse cx="174" cy="358" rx="62" ry="45" fill="#eef1f4" stroke="none"/>
+      <!-- Augen schauen über die Brille zur Uhr -->
+      <ellipse cx="130" cy="262" rx="25" ry="31" fill="#fff" stroke-width="7"/><ellipse cx="216" cy="262" rx="25" ry="31" fill="#fff" stroke-width="7"/>
+      <g fill="#1d1a1a" stroke="none"><circle cx="139" cy="256" r="13"/><circle cx="225" cy="256" r="13"/></g>
+      <g fill="#fff" stroke="none"><circle cx="143" cy="251" r="4.500"/><circle cx="229" cy="251" r="4.500"/></g>
+      <path d="M104 216Q122 204 142 212M204 208Q224 200 240 212" fill="none" stroke-width="8"/>
+      <path d="M156 384Q174 400 192 384" fill="none" stroke-width="7"/>
+      <path d="M92 366L36 354M94 380L42 392M256 366L306 354M254 380L302 392" fill="none" stroke="#dfe4ea" stroke-width="5"/>
+      <!-- Brille auf der Nasenspitze -->
+      <g fill="#cfeaff" fill-opacity=".55" stroke="#c23b2e" stroke-width="9"><circle cx="131" cy="326" r="31"/><circle cx="217" cy="326" r="31"/></g>
+      <path d="M162 320Q174 310 186 320M100 320L70 300M248 320L278 300" fill="none" stroke="#c23b2e" stroke-width="9"/>
+      <path d="M154 340Q174 326 194 340Q190 362 174 364Q158 362 154 340Z" fill="#ef7f92" stroke-width="7"/>
+    </g>
+  </g>
+</svg>

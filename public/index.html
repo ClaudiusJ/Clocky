@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="description" content="Clocky hört deiner Standuhr zu und zeigt, wie gleichmäßig und wie schnell sie tickt.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Clocky – Stimmgerät für Standuhren</title>
+<style>
+:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--a:#338ced;--b:#e76624;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto;display:grid;gap:12px}
+main>*{min-width:0}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:24px;line-height:1.2;margin:0}
+a{color:#84b9f3}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+section{background:var(--card);border-radius:14px;padding:14px}
+p{margin:6px 0}
+.muted{color:var(--ink2);font-size:14px}
+button{font:inherit;font-weight:600;color:var(--ink);background:#303030;border:0;border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+button:active{background:#474747}
+button:disabled{opacity:.45}
+button.primary{background:#1b64be;color:#fff}
+.row{display:flex;gap:8px}
+#status{display:flex;align-items:center;gap:10px}
+#dot{width:14px;height:14px;border-radius:50%;background:var(--axis);flex:none}
+#statusText{font-weight:600;flex:1}
+#runtime{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#gauge{display:block;width:100%;height:auto}
+#symValue{font-size:44px;font-weight:700;line-height:1.1;text-align:center}
+#verdict{text-align:center;font-weight:600;min-height:1.5em}
+.pair{display:flex;justify-content:space-between;margin:8px 0;font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#advice{background:#303030;border-radius:10px;padding:10px 12px;margin:10px 0}
+canvas{display:block;width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:500}
+input[type=number]{font:inherit;width:110px;background:#0b0b0b;color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:8px}
+input[type=range]{width:100%;height:32px}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#helpOpen{width:auto;margin-left:auto}
+dialog{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.helpHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:12px 14px;border-bottom:1px solid var(--grid)}
+.helpHead h2{font-size:20px;margin:0}
+.helpHead button{width:auto}
+.helpBody{padding:4px 14px 18px}
+.helpBody h3{font-size:16px;margin:18px 0 4px}
+.helpBody ol,.helpBody ul{margin:4px 0;padding-left:22px}
+.helpBody li{margin:6px 0}
+summary{font-weight:600;padding:4px 0;min-height:32px}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="logo.svg" alt="" width="64" height="64"><div><h1>Clocky</h1><div class="muted">Stimmgerät für Standuhren</div></div><button id="helpOpen" aria-haspopup="dialog">Hilfe</button></header>
+
+  <section>
+    <div id="status" role="status"><span id="dot"></span><span id="statusText">Bereit</span><span id="runtime"></span></div>
+    <p class="muted" id="hint">Handy nah ans Uhrwerk legen, mit Abstand zu Pendel, Ketten und Gewichten. Dann Messung starten.</p>
+    <button id="start" class="primary">Messung starten</button>
+  </section>
+
+  <section>
+    <h2>Gleichmäßigkeit von Tick und Tack</h2>
+    <svg id="gauge" viewBox="0 0 300 150" role="img" aria-label="Anzeige der Gleichmäßigkeit, Mitte ist ideal">
+      <g id="arcs" fill="none" stroke-width="12"></g>
+      <g fill="#9c9c9c" font-size="12" text-anchor="middle">
+        <text x="150" y="13">gleichmäßig</text><text x="2" y="146" text-anchor="start" id="gl"></text><text x="298" y="146" text-anchor="end" id="gr"></text>
+      </g>
+      <g id="needle" opacity=".25" style="transition:transform .4s;transform-origin:150px 135px"><path d="M150 135V42" stroke="#efefef" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="135" r="7" fill="#efefef"/></g>
+    </svg>
+    <div id="symValue">–</div>
+    <div id="verdict"></div>
+    <div class="pair"><span><i class="key" style="background:var(--a)"></i><span id="la">Tick → Tack</span></span><b id="va">–</b></div>
+    <div class="pair"><span><i class="key" style="background:var(--b)"></i><span id="lb">Tack → Tick</span></span><b id="vb">–</b></div>
+    <div id="advice" hidden></div>
+    <div class="row">
+      <button id="left" disabled>Pendel ist JETZT ganz links</button>
+      <button id="adjusted" disabled>Ich habe etwas verstellt</button>
+    </div>
+    <p class="muted">Tippe links genau dann, wenn das Pendel von vorn gesehen ganz links steht. Danach sagt dir die App, welche Seite der Uhr du anheben solltest. Nach jedem Neustart der Uhr noch einmal tippen.</p>
+  </section>
+
+  <section>
+    <h2>Was das Mikrofon hört</h2>
+    <canvas id="strip" height="90" role="img" aria-label="Lautstärke der letzten 6 Sekunden mit erkannten Schlägen"></canvas>
+    <p class="muted">Punkte sind erkannte Schläge: <i class="key" style="background:var(--a)"></i>Tick, <i class="key" style="background:var(--b)"></i>Tack, <i class="key" style="background:var(--ink2)"></i>nicht zugeordnet.</p>
+    <label class="muted" for="sens">Empfindlichkeit (höher, falls Schläge fehlen)</label>
+    <input id="sens" type="range" min="-2" max="2" step="0.5" value="0">
+  </section>
+
+  <section>
+    <h2>Verlauf: Unterschied in Prozent</h2>
+    <canvas id="chart" height="150" role="img" aria-label="Verlauf des Unterschieds zwischen Tick und Tack"></canvas>
+    <p class="muted" id="chartTip">0 ist ideal. Gestrichelt: hier hast du verstellt. Antippen zeigt Werte.</p>
+  </section>
+
+  <section>
+    <h2>Läufe</h2>
+    <table><thead><tr><th>Uhrzeit</th><th>Laufzeit</th><th>Unterschied am Ende</th></tr></thead><tbody id="runs"></tbody></table>
+    <p class="muted" id="noRuns">Bleibt die Uhr stehen, erscheint hier, wie lange sie gelaufen ist.</p>
+    <button id="clearRuns" hidden>Liste leeren</button>
+  </section>
+
+  <section>
+    <h2>Tempo (Bonus)</h2>
+    <div class="big" id="bph">–</div>
+    <p class="muted" id="bphInfo">Schläge pro Stunde</p>
+    <p><label>Soll pro Stunde: <input id="target" type="number" inputmode="decimal" min="1000" max="20000" step="any" placeholder="z. B. 3600"></label></p>
+    <div class="big" id="rate"></div>
+    <p class="muted" id="rateInfo">3600 gilt nur für Uhren mit Sekundenpendel (rund 1 m lang).</p>
+  </section>
+
+  <section>
+    <details>
+      <summary>Tonprobe zum Nachjustieren der App</summary>
+      <p class="muted" id="sendHelp">Speichert die letzten 30 Sekunden Ton als WAV-Datei auf diesem Gerät. Clocky überträgt keinen Ton ins Internet.</p>
+      <button id="send" disabled>Tonprobe speichern</button>
+      <p class="muted" id="sendInfo"></p>
+    </details>
+  </section>
+  <p class="muted">Alles wird direkt auf deinem Gerät berechnet. <a href="https://github.com/ClaudiusJ/clocky">Quellcode auf GitHub</a></p>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="helpHead"><h2 id="helpTitle">Hilfe</h2><button id="helpClose">Schließen</button></div>
+  <div class="helpBody">
+    <h3>Kurzanleitung</h3>
+    <ol>
+      <li>Handy nah ans Uhrwerk legen, weg von Pendel, Ketten und Gewichten. Die Uhr muss fest stehen.</li>
+      <li>„Messung starten“ tippen und das Pendel anstoßen. Nach etwa 10 Sekunden schlägt die Nadel aus.</li>
+      <li>„Pendel ist JETZT ganz links“ genau in diesem Moment tippen. Clocky sagt dann, welche Seite der Uhr du anheben solltest.</li>
+      <li>Etwas Pappe unterlegen, „Ich habe etwas verstellt“ tippen und neu ablesen. Ziel ist die grüne Mitte.</li>
+    </ol>
+    <h3>Was heißt „die Uhr hinkt“?</h3>
+    <p>Tick und Tack sind ungleich lang. Das Pendel bekommt dann auf einer Seite leicht zu wenig Schwung, und die Uhr bleibt stehen.</p>
+    <h3>Die Uhr bleibt trotz grüner Anzeige stehen</h3>
+    <ul>
+      <li>Streift das Pendel an Gewicht, Kette, Gehäuse oder Rückwand? Schau von vorn und von der Seite.</li>
+      <li>Berühren sich die Zeiger oder schleifen sie am Zifferblatt?</li>
+      <li>Hängen die Gewichte frei und am richtigen Haken?</li>
+      <li>Wackelt das Gehäuse oder taumelt das Pendel?</li>
+      <li>Sonst können altes Öl oder Verschleiß schuld sein. Das ist ein Fall für die Werkstatt.</li>
+    </ul>
+    <h3>Graue Punkte oder doppeltes Klacken</h3>
+    <p>Graue Punkte sind Geräusche, die nicht zum Takt passen. Einzelne sind harmlos, zum Beispiel Schritte. Der neueste Schlag ist oft kurz grau, bis er zugeordnet ist. Kommt ein grauer Punkt immer wieder an derselben Stelle, stößt vielleicht das Pendel an oder etwas hat Spiel.</p>
+    <h3>Clocky erkennt das Ticken nicht</h3>
+    <ul>
+      <li>Handy näher ans Uhrwerk legen und für Ruhe sorgen.</li>
+      <li>Empfindlichkeit erhöhen, bis Tick und Tack über der gestrichelten Linie liegen.</li>
+      <li>Das Display muss anbleiben. Im Hintergrund endet die Messung.</li>
+      <li>Während die Uhr die Stunde schlägt, stimmt die Anzeige nicht.</li>
+    </ul>
+    <h3>Tempo einstellen</h3>
+    <p>Trage die Soll-Schläge pro Stunde ein. Bei den meisten Pendeln sitzt unten eine Mutter: nach oben drehen macht die Uhr schneller, nach unten langsamer. Danach „Ich habe etwas verstellt“ tippen und einige Minuten messen.</p>
+    <h3>Vorsicht</h3>
+    <p>Nichts am Uhrwerk verbiegen und den Anker nie lösen, solange Gewichte hängen. Das Räderwerk kann sonst losrasen.</p>
+  </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
