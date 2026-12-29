@@ -4,7 +4,7 @@
 
 **Ein Stimmgerät für Standuhren.** Clocky hört über das Mikrofon deines Handys das Ticken und zeigt, ob Tick und Tack gleichmäßig sind und wie schnell die Uhr geht.
 
-**[Clocky im Browser öffnen](https://claudiusj.github.io/clocky/)**, ohne Installation.
+**[Clocky im Browser öffnen](https://claudiusj.github.io/Clocky/)**, ohne Installation.
 
 *English: Clocky is a browser-based timegrapher for pendulum clocks. It listens to the ticking and shows beat error, rate and running time. The interface is in German.*
 
